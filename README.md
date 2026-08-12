@@ -1,129 +1,138 @@
-# Contact Management Application
+<div align="center">
 
-Full-stack MERN contact management system.
+# CONTACT DESK
 
-## Local Setup
+### A small, practical address book built as a full-stack MERN system
 
-### Backend
+![React](https://img.shields.io/badge/React-client-0f766e?style=flat-square&logo=react&logoColor=white)
+![Express](https://img.shields.io/badge/Express-API-0f172a?style=flat-square&logo=express&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB-records-16a34a?style=flat-square&logo=mongodb&logoColor=white)
 
+</div>
+
+---
+
+> [!NOTE]
+> The image below is a clearly labeled **concept UI**, included because this repository has no confirmed public deployment. It illustrates the product direction rather than claiming to show the current build.
+
+<p align="center">
+  <img src="./Contact-Management-concept-ui.png" alt="Clearly labeled concept UI for Contact Management" width="96%">
+</p>
+
+## The desk card
+
+**Contact Management** keeps the everyday workflow deliberately simple: create a contact, retrieve the directory, update what changed, and remove records that no longer belong. The frontend and API are separated cleanly so each side can be developed or deployed independently.
+
+## Record lifecycle
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant UI as React client
+    participant API as Express API
+    participant DB as MongoDB
+    User->>UI: Add or edit a contact
+    UI->>API: Validate and submit request
+    API->>DB: Persist contact document
+    DB-->>API: Saved record
+    API-->>UI: Updated contact payload
+    UI-->>User: Refresh directory
 ```
+
+## What belongs in a contact manager
+
+| Capability | Responsibility |
+|---|---|
+| Create | Capture a new contact through a focused form |
+| Read | Load the stored directory from the API |
+| Update | Keep names and communication details current |
+| Delete | Remove stale or unwanted records |
+| Validation | Reject malformed data before persistence |
+| Feedback | Make success and failure states visible to the user |
+
+## Two rooms, one application
+
+```text
+Contact-Management/
+├── frontend/   React interface and browser-side API calls
+├── backend/    Express routes, controllers, and data access
+└── README.md   operating notes for the complete system
+```
+
+The browser never connects directly to MongoDB. Requests move through the Express service, which owns validation and persistence through Mongoose.
+
+## Put it on your desk
+
+### 1. API
+
+```bash
 cd backend
 npm install
 cp .env.example .env
 ```
 
-Edit `.env` and set:
-```
+Configure:
+
+```env
 PORT=5000
 MONGODB_URI=your_mongodb_connection_string
 ```
 
-Start server:
-```
+Then start the service:
+
+```bash
 npm start
 ```
 
-### Frontend
+### 2. Client
 
-```
+In a second terminal:
+
+```bash
 cd frontend
 npm install
 cp .env.example .env
 ```
 
-Edit `.env` and set:
-```
+Point the client at the API:
+
+```env
 REACT_APP_API_URL=http://localhost:5000
 ```
 
-Start application:
-```
+Start React:
+
+```bash
 npm start
 ```
 
-## Deployment Steps
+## Delivery routes
 
-### Backend Deployment on Render
+| Layer | Good fit | Required setting |
+|---|---|---|
+| Frontend | Vercel or Netlify | `REACT_APP_API_URL` |
+| Backend | Render or Railway | `PORT`, `MONGODB_URI` |
+| Database | MongoDB Atlas | Database user and network access |
 
-1. Create account at render.com
-2. Click "New +" → "Web Service"
-3. Connect your GitHub repository
-4. Configure:
-   - Name: contact-manager-api
-   - Environment: Node
-   - Build Command: `cd backend && npm install`
-   - Start Command: `cd backend && npm start`
-5. Add environment variables:
-   - `PORT` = 5000
-   - `MONGODB_URI` = your_mongodb_atlas_connection_string
-6. Click "Create Web Service"
-7. Note your backend URL: `https://contact-manager-api.onrender.com`
+After deployment, update the frontend environment variable to the public API URL and confirm the server's CORS policy allows the production client origin.
 
-### MongoDB Atlas Setup
+## Pre-flight card
 
-1. Create account at mongodb.com/cloud/atlas
-2. Create free cluster
-3. Database Access → Add Database User
-4. Network Access → Add IP Address → Allow Access from Anywhere (0.0.0.0/0)
-5. Clusters → Connect → Connect your application
-6. Copy connection string
-7. Replace `<password>` with your database user password
-8. Use this as `MONGODB_URI` in Render
+- Add, edit, list, and delete a test contact.
+- Confirm empty and invalid fields return useful feedback.
+- Keep secrets out of Git and deployment logs.
+- Restrict MongoDB network access for production where practical.
+- Verify the public API and client URLs use HTTPS.
+- Test a fresh browser session before declaring a release ready.
 
-### Frontend Deployment on Vercel
+## License
 
-1. Create account at vercel.com
-2. Click "Add New..." → "Project"
-3. Import your GitHub repository
-4. Configure:
-   - Framework Preset: Create React App
-   - Root Directory: `frontend`
-   - Build Command: `npm run build`
-   - Output Directory: `build`
-5. Add environment variable:
-   - `REACT_APP_API_URL` = your_render_backend_url
-6. Click "Deploy"
-7. Your app will be live at: `https://your-project.vercel.app`
+The project source is released under the [MIT License](./LICENSE). The conceptual product illustration is documentation artwork and is not presented as a screenshot of a deployed application.
 
-### Alternative: Frontend on Netlify
+---
 
-1. Create account at netlify.com
-2. Click "Add new site" → "Import an existing project"
-3. Connect GitHub repository
-4. Configure:
-   - Base directory: `frontend`
-   - Build command: `npm run build`
-   - Publish directory: `frontend/build`
-5. Environment variables:
-   - `REACT_APP_API_URL` = your_render_backend_url
-6. Click "Deploy site"
+<div align="center">
 
-### Alternative: Backend on Railway
+**Less searching. More staying in touch.**
 
-1. Create account at railway.app
-2. Click "New Project" → "Deploy from GitHub repo"
-3. Select your repository
-4. Configure:
-   - Root Directory: `backend`
-5. Add environment variables:
-   - `PORT` = 5000
-   - `MONGODB_URI` = your_mongodb_atlas_connection_string
-6. Deploy
-7. Settings → Generate Domain to get public URL
-
-## Production Checklist
-
-- Ensure CORS is properly configured in backend
-- MongoDB Atlas IP whitelist includes 0.0.0.0/0 or specific IPs
-- Frontend `.env` has correct backend URL
-- Backend `.env` has valid MongoDB connection string
-- All environment variables set in deployment platforms
-- Test POST and GET endpoints after deployment
-- Verify form submission and contact list loading
-
-## Technology Stack
-
-- Frontend: React
-- Backend: Node.js, Express
-- Database: MongoDB with Mongoose
-- Deployment: Render/Railway (Backend), Vercel/Netlify (Frontend)
+</div>
